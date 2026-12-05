@@ -4,13 +4,13 @@
 
 面向 GitHub 仓库的编码 Agent skill 集合，可用于 Claude Code、Codex 等支持 [Agent Skills](https://agentskills.io/) 的工具。
 
-本仓库与 [mattpocock/skills](https://github.com/mattpocock/skills) 配合使用：前者负责需求对齐、任务拆解与单任务实现，本仓库承接规划之后的批量无人值守交付、PR AI 审查收敛、模型路由与仓库日常维护。
+本仓库与 [mattpocock/skills](https://github.com/mattpocock/skills) 配合使用：前者负责需求对齐、任务拆解与单任务实现，本仓库承接规划之后的批量无人值守交付、AI 审查收敛、模型路由与仓库日常维护。
 
 ## 解决的问题
 
 ### 1. 规划完成后仍需人工全程跟进
 
-Spec、issue 与验收标准确定后，后续的分支编排、冲突处理、集成审查、QA 验收与合并往往仍需人工跟进；缺少决策边界时，Agent 要么在不该自行决断的地方擅自改动，要么为常规细节频繁打断维护者。
+Spec、issue 与验收标准确定后，整批任务从实现到合并往往仍需人工逐项跟进；缺少决策边界时，Agent 要么在不该自行决断的地方擅自改动，要么为常规细节频繁打断维护者。
 
 - [`afk-team-workflow`](skills/afk-team-workflow/SKILL.md)：以 team-lead 角色接手一批规划好的 Spec 子 issue 或零散 issue，拆分为最少且串行合入的 stage，将实现、集成审查、AI 审查收敛、QA 验收与修复分派给独立上下文的角色，并在 `.afk/` 中留存授权、裁决与交接记录。
 - [`escalation`](skills/escalation/SKILL.md)：明确「自行决定、开 issue 或请示维护者」的判断顺序，仅在无法从现有事实推导且做错代价高的事项上暂停询问，并将待决事项整理为可直接确认推荐项的格式。
@@ -18,7 +18,7 @@ Spec、issue 与验收标准确定后，后续的分支编排、冲突处理、�
 
 ### 2. AI 审查循环难以收敛
 
-AI 审查机器人会对各种假设路径持续提出建议，执行者 Agent 若逐条采纳，每一轮改动都会引入新的审查范围，使 PR 越来越复杂。CodeRabbit、Codex、CodeQL 异步返回、限流与重启 CI，也会带来持续的等待与手工跟进。
+审查 Agent 会对各种假设路径持续提出建议，执行者 Agent 若逐条采纳，每一轮改动都会引入新的审查范围，使代码越来越复杂。PR 阶段 CodeRabbit、Codex、CodeQL 的异步返回、限流与重启 CI，也会带来持续的等待与手工跟进。
 
 - [`review-adjudication`](skills/review-adjudication/SKILL.md)：要求双向举证：采纳缺陷须给出触发路径与契约依据，驳回须指明既有不变量或非常规前提。每条发现归入本次修复、升级裁决、存量 follow-up 或驳回留痕，新问题当场修清，过度设计与过度防御直接驳回。
 - [`pr-ai-review-loop`](skills/pr-ai-review-loop/SKILL.md)：接管审查机器人的轮询、等待、分批修复与线程回复，按 `docs/agents/review-bots.json` 只查询和等待已启用的机器人，直至当前 HEAD 满足审查覆盖、检查通过与安全门槛条件。
@@ -36,7 +36,7 @@ AI 审查机器人会对各种假设路径持续提出建议，执行者 Agent �
 - [`lessons`](skills/lessons/SKILL.md) 与 [`lessons-sweep`](skills/lessons-sweep/SKILL.md)：交付收尾时捕获值得改进环境的错误；定时巡检负责核验并计数，达到阈值后优先晋升为机械检查或精炼规范，同时清理已过时或已被检查替代的旧规则。
 - [`triage-sweep`](skills/triage-sweep/SKILL.md)：定时分诊 issue 与外部 PR，自动关闭已实现或超范围请求、提醒补充信息或完成必需检查，并将长期无响应且价值已确认的外部 PR 转为 `ready-for-agent` issue，只把需要维护者决定的事项汇总到摘要。
 
-## 安装与配置
+## 安装与使用
 
 ### 1. 前置依赖
 
@@ -59,13 +59,9 @@ npx skills@latest add Pollo3470/skills --skill escalation review-adjudication
 npx skills@latest update
 ```
 
-### 3. 首次运行与配置
+### 3. 开始使用
 
-无需提前手写配置文件：
-
-- 测试命令、push 前检查、提交规范与 QA 核验方式等项目约定，继续留在仓库的 `AGENTS.md` 或 `CLAUDE.md` 中。
-- 首次运行 `pr-ai-review-loop`、`lessons-sweep` 或 `triage-sweep` 时，skill 会扫描项目现状，在 `docs/agents/` 下生成对应配置文件。
-- 首次使用 `model-routing` 时，skill 会通过访谈生成路由配置，默认写入 `~/.config/model-routing.json`（也可写入项目的 `docs/agents/model-routing.json` 覆盖）。
+安装完成后即可直接使用，无需提前手写配置。按所用工具的方式调用对应 skill（如 Claude Code 使用 `/<skill>`，Codex 使用 `$<skill>`）；首次触发需要配置的 skill 时，Agent 会自动按仓库现状初始化或引导确认。
 
 ## Skill 目录
 
