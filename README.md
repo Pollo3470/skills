@@ -4,7 +4,7 @@
 
 面向 GitHub 仓库的编码 Agent skill 集合，可用于 Claude Code、Codex 等支持 [Agent Skills](https://agentskills.io/) 的工具。
 
-本仓库与 [mattpocock/skills](https://github.com/mattpocock/skills) 及 [backnotprop/pstack](https://github.com/backnotprop/pstack) 配合使用：前者负责需求对齐、任务拆解、单任务实现与工程纠偏（`correct` / `reflect`），本仓库承接规划之后的批量无人值守交付（含 UI/交互人审边界）、AI 审查收敛、单一模型路由与仓库日常分诊。
+本仓库与 [mattpocock/skills](https://github.com/mattpocock/skills) 配合使用：前者负责需求对齐、任务拆解与单任务实现，本仓库承接规划之后的批量无人值守交付、AI 审查收敛、模型路由与仓库日常分诊。
 
 ## 解决的问题
 
@@ -12,7 +12,7 @@
 
 Spec、issue 与验收标准确定后，整批任务从实现到合并往往仍需人工逐项跟进；缺少决策边界时，Agent 要么在不该自行决断的地方擅自改动，要么为常规细节频繁打断维护者。
 
-- [`afk-team-workflow`](skills/afk-team-workflow/SKILL.md)：以 team-lead 角色接手一批规划好的 Spec 子 issue 或零散 issue，拆分为最少且串行合入的 stage，将实现、集成审查、AI 审查收敛、QA 验收与修复分派给独立上下文的角色，并在 `.afk/` 中留存授权、裁决与交接记录；对涉及面向用户的新交互、核心布局与视觉设计的 stage 保留原型拍板与真机截图人审红线。
+- [`afk-team-workflow`](skills/afk-team-workflow/SKILL.md)：以 team-lead 角色接手一批规划好的 Spec 子 issue 或零散 issue，拆分为最少且串行合入的 stage，将实现、集成审查、AI 审查收敛、QA 验收与修复分派给独立上下文的角色，并在 `.afk/` 中留存授权、裁决与交接记录。
 - [`escalation`](skills/escalation/SKILL.md)：明确「自行决定、开 issue 或请示维护者」的判断顺序，仅在无法从现有事实推导且做错代价高的事项上暂停询问，并将待决事项整理为可直接确认推荐项的格式。
 
 ### 2. AI 审查循环难以收敛
@@ -67,7 +67,7 @@ npx skills@latest update
 
 配置了 `disable-model-invocation: true`，不占用 Agent 常驻上下文，按需手动调用或接入定时任务：
 
-- [`afk-team-workflow`](skills/afk-team-workflow/SKILL.md)：将 Spec 子 issue 或一批零散 issue 经 stage PR 推进至合并（含 UI/交互人审边界）。
+- [`afk-team-workflow`](skills/afk-team-workflow/SKILL.md)：将 Spec 子 issue 或一批零散 issue 经 stage PR 无人值守推进至合并。
 - [`triage-sweep`](skills/triage-sweep/SKILL.md)：无人值守分诊 issue 与外部 PR，仅将待维护者决定的事项列入摘要。
 
 ### 模型调用
